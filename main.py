@@ -34,7 +34,7 @@ def main():
         fh.write(TEXT + "\n")
     # Echo to stdout so a local run shows the entry without opening files.
     print(TEXT)
-    print(f"({len(TEXT)} characters, written to {path})", file=sys.stderr)
+    print(f"[{len(TEXT)}/160 chars -> {path}]", file=sys.stderr)
     return 0
 
 
