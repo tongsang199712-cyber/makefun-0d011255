@@ -1,25 +1,41 @@
-"""Empty Mug, 3 PM: One Text, 160 Characters
+"""Empty Mug, 3 PM: one text, 160 characters.
 
-Writes the entry text to /output/entry.txt (falling back to ./entry.txt
-when /output is not writable, e.g. a local run).
+Writes the mug's plea to /output/entry.txt, falling back to ./entry.txt
+beside the script when /output is not writable.
 """
 
 import os
+import sys
 
-TEXT = "3:00 PM. It's me, your mug. Empty since the standup, I'm now just a desk ornament with abandonment issues. Refill me before I start unionizing."
+TEXT = (
+    "3:00 PM. It's me, your mug. Empty since the standup, I'm now just a "
+    "desk ornament with abandonment issues. Refill me before I unionize."
+)
+
+
+def target_path():
+    try:
+        os.makedirs("/output", exist_ok=True)
+        probe = "/output/.write-probe"
+        with open(probe, "w", encoding="utf-8") as fh:
+            fh.write("ok")
+        os.remove(probe)
+        return "/output/entry.txt"
+    except OSError:
+        return os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
 
 
 def main():
-    out_dir = "/output"
-    try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(TEXT + "\n")
-    except OSError:
-        with open("entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(TEXT + "\n")
+    # One text, 160 characters max: guard both so an edit cannot break it.
+    assert "\n" not in TEXT
+    assert len(TEXT) <= 160, len(TEXT)
+    path = target_path()
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(TEXT + "\n")
+    print(TEXT)
+    print(f"({len(TEXT)} characters, written to {path})", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
